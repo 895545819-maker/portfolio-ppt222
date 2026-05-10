@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>具身智能行业洞察与个人价值定位 · 动画终极修复</title>
+    <style>
+        :root {
+            --deep-blue: #0A2463;
+            --accent-orange: #FF6B35;
+            --white: #FFFFFF;
+            --text-dark: #1a1a2e;
+            --text-gray: #5a5a6e;
+            --radius-sm: 8px;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: 'PingFang SC','Microsoft YaHei',sans-serif; background:#0a0f1a; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+        .presentation-container { width:100%; max-width:1100px; aspect-ratio:16/9; position:relative; background:var(--white); border-radius:6px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+        .slides-wrapper { width:100%; height:100%; position:relative; }
+        .slide { position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; transform:scale(0.97); transition:0.5s; pointer-events:none; display:flex; flex-direction:column; background:white; overflow-y:auto; }
+        .slide.active { opacity:1; transform:scale(1); pointer-events:all; z-index:10; }
+        .slide.exit-left { opacity:0; transform:translateX(-40px) scale(0.96); transition:0.38s; }
+        .slide.exit-right { opacity:0; transform:translateX(40px) scale(0.96); transition:0.38s; }
+
+        /* 动画初始隐藏与最终保持 */
+        [data-animate] { opacity:0; }
+        .anim-active [data-animate] { animation-fill-mode:forwards; animation-timing-function:cubic-bezier(0.25,0.46,0.45,0.94); }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+        @keyframes slideLeft { from{opacity:0;transform:translateX(30px);} to{opacity:1;transform:translateX(0);} }
+        @keyframes cardPop { 0%{opacity:0;transform:scale(0.8);} 70%{transform:scale(1.03);} 100%{opacity:1;transform:scale(1);} }
+        @keyframes scaleIn { from{opacity:0;transform:scale(0.5);} to{opacity:1;transform:scale(1);} }
+        @keyframes pulse { 0%{transform:scale(0.9);opacity:0;} 50%{transform:scale(1.08);} 100%{transform:scale(1);opacity:1;} }
+        @keyframes barGrow { from{opacity:0;transform:scaleY(0);} to{opacity:1;transform:scaleY(1);} }
+        @keyframes drawPolygon { to{stroke-dashoffset:0;} }
+        @keyframes dotPulse { 0%,100%{r:5;} 50%{r:7;} }
+
+        .anim-active [data-animate="fade-up"] { animation-name:fadeUp; animation-duration:0.7s; }
+        .anim-active [data-animate="fade-in"] { animation-name:fadeIn; animation-duration:0.6s; }
+        .anim-active [data-animate="slide-left"] { animation-name:slideLeft; animation-duration:0.65s; }
+        .anim-active [data-animate="card-pop"] { animation-name:cardPop; animation-duration:0.55s; }
+        .anim-active [data-animate="scale-in"] { animation-name:scaleIn; animation-duration:0.5s; }
+        .anim-active [data-animate="pulse"] { animation-name:pulse; animation-duration:0.7s; }
+
+        .bar-animate { opacity:0; transform-origin:bottom; }
+        .anim-active .bar-animate { animation:barGrow 0.9s cubic-bezier(0.34,1.56,0.64,1) forwards; animation-delay:var(--bar-delay,0s); }
+        .anim-active .polygon-anim { stroke-dasharray:700; stroke-dashoffset:700; animation:drawPolygon 1.3s ease-out forwards; }
+        .anim-active .dot-anim { animation:dotPulse 1s ease infinite alternate; }
+
+        /* 封面 */
+        .slide-cover { background:linear-gradient(135deg,#050e26,#0A2463,#0d2f7a,#0a1d4d); justify-content:center; align-items:center; text-align:center; position:relative; overflow:hidden; }
+        .slide-cover::before { content:''; position:absolute; top:-60%; right:-20%; width:70%; height:200%; background:radial-gradient(ellipse at center, rgba(255,107,53,0.08) 0%,transparent 70%); transform:rotate(-20deg); }
+        .cover-geo-lines { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; opacity:0.25; }
+        .cover-geo-lines .line { position:absolute; background:rgba(255,255,255,0.06); }
+        .line-h1{top:22%;left:0;width:100%;height:1px;} .line-h2{top:68%;left:0;width:100%;height:1px;} .line-v1{left:31%;top:0;width:1px;height:100%;} .line-v2{left:72%;top:0;width:1px;height:100%;}
+        .cover-geo-lines .circle-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:55%;aspect-ratio:1;border:1.5px solid rgba(255,255,255,0.08);border-radius:50%;}
+        .cover-geo-lines .circle-ring.c2{width:38%;border-color:rgba(255,255,255,0.05);border-style:dashed;}
+        .cover-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;}
+        .cover-icon-robot{width:70px;height:70px;margin-bottom:8px;opacity:0.9;}
+        .cover-title{font-size:clamp(1.6rem,3.2vw,2.6rem);font-weight:700;color:white;letter-spacing:0.04em;line-height:1.3;}
+        .cover-subtitle{font-size:clamp(0.9rem,1.5vw,1.2rem);color:rgba(255,255,255,0.75);letter-spacing:0.06em;font-weight:300;}
+        .cover-divider{width:60px;height:2px;background:var(--accent-orange);border-radius:1px;margin:4px 0;}
+        .cover-meta{font-size:0.9rem;color:rgba(255,255,255,0.55);}
+
+        .slide-inner{padding:3.5% 5% 3% 5%;height:100%;display:flex;flex-direction:column;background:white;}
+        .slide-header{display:flex;align-items:center;gap:14px;margin-bottom:2%;}
+        .page-num{font-size:0.75rem;font-weight:600;color:var(--accent-orange);}
+        .section-tag{font-size:0.7rem;color:var(--text-gray);background:#f0f2f7;padding:3px 10px;border-radius:20px;}
+        .slide-title{font-size:clamp(1.2rem,2.2vw,1.7rem);font-weight:700;color:var(--deep-blue);margin-bottom:1%;}
+        .slide-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.5%;}
+
+        /* 第3页布局 */
+        .overview-layout{display:flex;gap:3%;height:100%;padding-top:1%;}
+        .overview-col{flex:1;display:flex;flex-direction:column;gap:12px;}
+        .overview-col.v-center{justify-content:center;}
+        .overview-col.trend-col{justify-content:flex-start;padding-top:4%;}
+        .chart-bar-group{display:flex;align-items:flex-end;gap:14px;height:140px;padding:0 8px;}
+        .bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;}
+        .bar-wrapper{display:flex;gap:4px;align-items:flex-end;height:100%;}
+        .bar{width:22px;border-radius:6px 6px 0 0;min-width:16px;}
+        .bar.global{background:linear-gradient(180deg,#0A2463,#1a4aaa);}
+        .bar.china{background:linear-gradient(180deg,#FF6B35,#ff9a6c);}
+        .bar-label{font-size:0.6rem;color:var(--text-gray);font-weight:600;}
+        .bar-value{font-size:0.6rem;font-weight:700;color:var(--deep-blue);}
+        .legend-row{display:flex;gap:16px;justify-content:center;font-size:0.7rem;color:var(--text-gray);}
+        .legend-dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:4px;}
+        .legend-dot.global{background:#0A2463;} .legend-dot.china{background:#FF6B35;}
+        .trend-cards{display:flex;flex-direction:column;gap:7px;}
+        .trend-card{background:#f8f9fc;border-radius:var(--radius-sm);padding:10px 14px;border-left:3px solid var(--deep-blue);font-size:0.75rem;line-height:1.4;}
+        .trend-card strong{color:var(--deep-blue);display:block;font-size:0.78rem;margin-bottom:2px;}
+        .four-layer{display:flex;flex-direction:column;gap:5px;}
+        .layer-block{background:#f0f3f9;border-radius:6px;padding:7px 12px;font-size:0.7rem;font-weight:600;color:var(--deep-blue);text-align:center;}
+        .layer-block.l1{background:#e8ecf5;} .layer-block.l2{background:#dce2f1;} .layer-block.l3{background:#cfd7ed;} .layer-block.l4{background:#c2cce8;}
+        .layer-arrow{text-align:center;font-size:0.9rem;color:#aab;}
+        .logo-wall{display:flex;flex-wrap:wrap;gap:6px;}
+        .logo-chip{background:#eef1f7;padding:5px 10px;border-radius:20px;font-size:0.65rem;font-weight:600;color:var(--deep-blue);}
+        .logo-chip.giant{background:#dce3f2;font-weight:700;}
+
+        .profile-layout{display:flex;gap:5%;align-items:stretch;height:100%;}
+        .profile-left{flex:0 0 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+        .profile-avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#e8ecf6,#d5dbe9);display:flex;align-items:center;justify-content:center;}
+        .profile-avatar svg{width:50px;height:50px;opacity:0.55;}
+        .profile-name-tag{font-weight:700;font-size:1rem;color:var(--deep-blue);}
+        .profile-right{flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center;}
+        .info-row{display:flex;align-items:flex-start;gap:10px;font-size:0.85rem;}
+        .info-label{font-weight:600;color:var(--deep-blue);min-width:55px;}
+        .tag-cloud{display:flex;flex-wrap:wrap;gap:7px;}
+        .tag{background:#edf0f7;padding:5px 13px;border-radius:20px;font-size:0.75rem;font-weight:500;}
+        .tag.highlight{background:var(--accent-orange);color:#fff;}
+        .fit-points{display:flex;flex-direction:column;gap:6px;}
+        .fit-point{font-size:0.8rem;padding-left:16px;position:relative;line-height:1.5;}
+        .fit-point::before{content:'▸';position:absolute;left:0;color:var(--accent-orange);font-size:0.7rem;top:2px;}
+
+        .evolution-row{display:flex;align-items:stretch;gap:3%;margin-bottom:2%;}
+        .evo-stage{flex:1;background:#f8f9fc;border-radius:var(--radius-sm);padding:16px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+        .evo-stage.current{border:2px solid var(--accent-orange);background:#fffaf7;}
+        .evo-arrow-sep{display:flex;align-items:center;font-size:1.5rem;color:var(--accent-orange);font-weight:700;}
+        .method-flow{display:flex;gap:10px;flex-wrap:wrap;}
+        .method-card{flex:1;min-width:140px;background:#fff;border:1px solid #e0e0e8;border-radius:var(--radius-sm);padding:12px;text-align:center;}
+        .method-num{font-size:1.5rem;font-weight:800;color:var(--accent-orange);}
+        .value-metrics{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+        .value-metric{flex:1;min-width:100px;background:#fef9f5;border-radius:var(--radius-sm);padding:10px;text-align:center;border-top:3px solid var(--accent-orange);}
+
+        .work-modules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+        .work-card{background:#f9fafc;border-radius:var(--radius-sm);padding:14px;display:flex;flex-direction:column;gap:6px;}
+
+        .case-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+        .case-table th{background:var(--deep-blue);color:#fff;padding:11px 14px;text-align:left;}
+        .case-table td{padding:10px 14px;border-bottom:1px solid #eef0f5;}
+        .highlight-num{font-weight:800;color:var(--accent-orange);font-size:1rem;}
+
+        .timeline-row{display:flex;gap:3%;margin-bottom:3%;}
+        .timeline-item{flex:1;background:#f8f9fc;border-radius:var(--radius-sm);padding:14px;text-align:center;}
+        .bubble-group{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+        .bubble{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0;}
+        .bubble.b-lg{width:100px;height:100px;font-size:0.7rem;background:var(--deep-blue);}
+        .bubble.b-md{width:78px;height:78px;font-size:0.65rem;background:#1a4aaa;}
+        .bubble.b-sm{width:58px;height:58px;font-size:0.6rem;background:var(--accent-orange);}
+
+        .summary-layout{display:flex;gap:4%;align-items:center;height:100%;}
+        .summary-left{flex:0 0 40%;display:flex;flex-direction:column;align-items:center;}
+        .radar-container{width:100%;max-width:260px;aspect-ratio:1;}
+        .achievement-badge{background:#fef9f5;border:1px solid #ffe0ce;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.78rem;display:flex;align-items:center;gap:8px;}
+        .motto-box{background:var(--deep-blue);color:#fff;padding:12px 16px;border-radius:var(--radius-sm);font-size:0.8rem;font-weight:600;text-align:center;}
+
+        .nav-controls{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:100;background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);padding:8px 18px;border-radius:30px;box-shadow:0 2px 14px rgba(0,0,0,0.1);}
+        .nav-dot{width:10px;height:10px;border-radius:50%;background:#ccd;cursor:pointer;transition:0.3s;}
+        .nav-dot.active{background:var(--accent-orange);width:26px;border-radius:10px;}
+        .nav-arrow{width:30px;height:30px;border-radius:50%;background:#eef1f7;border:none;cursor:pointer;color:var(--deep-blue);display:flex;align-items:center;justify-content:center;}
+        .nav-arrow:hover{background:var(--deep-blue);color:#fff;}
+        .page-indicator{font-size:0.7rem;color:var(--text-gray);font-weight:600;}
+
+        @media(max-width:768px){.presentation-container{aspect-ratio:auto;min-height:100vh;}.overview-layout{flex-direction:column;}.work-modules{grid-template-columns:repeat(2,1fr);}.evolution-row{flex-direction:column;}.summary-layout{flex-direction:column;}}
+        @media(max-width:480px){.work-modules{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body>
+<div class="presentation-container" id="presentation">
+    <div class="slides-wrapper">
+
+        <!-- 第1页：封面 -->
+        <div class="slide slide-cover active" data-index="0">
+            <div class="cover-geo-lines">
+                <div class="line line-h1" data-animate="fade-in" style="animation-delay:0.2s"></div>
+                <div class="line line-h2" data-animate="fade-in" style="animation-delay:0.4s"></div>
+                <div class="line line-v1" data-animate="fade-in" style="animation-delay:0.1s"></div>
+                <div class="line line-v2" data-animate="fade-in" style="animation-delay:0.3s"></div>
+                <div class="circle-ring" data-animate="scale-in" style="animation-delay:0.5s"></div>
+                <div class="circle-ring c2" data-animate="scale-in" style="animation-delay:0.7s"></div>
+            </div>
+            <div class="cover-content">
+                <div class="cover-icon-robot" data-animate="card-pop" style="animation-delay:0.3s">
+                    <svg viewBox="0 0 64 64"><rect x="18" y="10" width="28" height="34" rx="8" stroke="white" stroke-width="2.5" fill="none"/><circle cx="26" cy="24" r="4" fill="white"/><circle cx="38" cy="24" r="4" fill="white"/><rect x="26" y="33" width="12" height="3" rx="1.5" fill="white"/><line x1="32" y1="6" x2="32" y2="10" stroke="white" stroke-width="2"/><circle cx="32" cy="4" r="2.5" fill="#FF6B35"/></svg>
+                </div>
+                <h1 class="cover-title" data-animate="fade-up" style="animation-delay:0.4s">具身智能行业洞察<br>与个人价值定位</h1>
+                <p class="cover-subtitle" data-animate="fade-up" style="animation-delay:0.5s">机器人交付视角下的行业落地实践</p>
+                <div class="cover-divider" data-animate="scale-in" style="animation-delay:0.6s"></div>
+                <p class="cover-meta" data-animate="fade-in" style="animation-delay:0.7s">[您的姓名] &nbsp;|&nbsp; 2026年5月10日</p>
+            </div>
+        </div>
+
+        <!-- 第2页：自我介绍 -->
+        <div class="slide" data-index="1">
+            <div class="slide-inner">
+                <div class="slide-header"><span class="page-num">02</span><span class="section-tag">自我介绍</span></div>
+                <h2 class="slide-title">专业背景与行业契合度</h2>
+                <div class="slide-body">
+                    <div class="profile-layout">
+                        <div class="profile-left">
+                            <div class="profile-avatar" data-animate="card-pop" style="animation-delay:0.2s"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="10"/><ellipse cx="24" cy="42" rx="16" ry="12"/></svg></div>
+                            <span class="profile-name-tag" data-animate="fade-in" style="animation-delay:0.4s">[您的姓名]</span>
+                            <div class="tag-cloud" data-animate="fade-up" style="animation-delay:0.5s"><span class="tag highlight">机器人工程硕士</span><span class="tag">项目交付</span><span class="tag">客户成功</span></div>
+                        </div>
+                        <div class="profile-right">
+                            <div class="info-row" data-animate="slide-left" style="animation-delay:0.1s"><span>🎓</span><span class="info-label">教育背景</span><span>机器人工程硕士 | [学校名称]</span></div>
+                            <div class="info-row" data-animate="slide-left" style="animation-delay:0.2s"><span>💼</span><span class="info-label">工作经验</span><span>X年 · 机器人/智能制造/项目交付</span></div>
+                            <div class="info-row" data-animate="slide-left" style="animation-delay:0.3s"><span>⚡</span><span class="info-label">核心能力</span><span>技术交付 · 场景落地 · 客户成功管理</span></div>
+                            <div style="font-weight:700;color:var(--deep-blue);margin-top:4px;" data-animate="fade-in" style="animation-delay:0.4s">与行业契合点</div>
+                            <div class="fit-points" data-animate="fade-up" style="animation-delay:0.5s">
+                                <div class="fit-point">熟悉机器人从研发到落地的全流程</div>
+                                <div class="fit-point">具备跨技术、业务、客户沟通的复合能力</div>
+                                <div class="fit-point">对“交付即价值起点”有深入实践经验</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第3页：行业概览 -->
+        <div class="slide" data-index="2">
+            <div class="slide-inner">
+                <div class="slide-header"><span class="page-num">03</span><span class="section-tag">行业概览</span></div>
+                <h2 class="slide-title">新兴向成长阶段过渡 · 市场与格局</h2>
+                <div class="slide-body">
+                    <div class="overview-layout">
+                        <div class="overview-col v-center" style="flex:1.1;">
+                            <div style="font-weight:700;font-size:0.8rem;color:var(--deep-blue);text-align:center;">市场规模预测</div>
+                            <div class="chart-bar-group">
+                                <div class="bar-item"><div class="bar-value">200亿$</div><div class="bar-wrapper"><div class="bar global bar-animate" style="height:18px; --bar-delay:0.1s;"></div></div><div class="bar-label">2024</div></div>
+                                <div class="bar-item"><div class="bar-value">800亿$</div><div class="bar-wrapper"><div class="bar global bar-animate" style="height:55px; --bar-delay:0.2s;"></div><div class="bar china bar-animate" style="height:28px; --bar-delay:0.25s;"></div></div><div class="bar-label">2026</div></div>
+                                <div class="bar-item"><div class="bar-value">2000亿$</div><div class="bar-wrapper"><div class="bar global bar-animate" style="height:90px; --bar-delay:0.35s;"></div><div class="bar china bar-animate" style="height:50px; --bar-delay:0.4s;"></div></div><div class="bar-label">2028</div></div>
+                                <div class="bar-item"><div class="bar-value">3000-5000亿$</div><div class="bar-wrapper"><div class="bar global bar-animate" style="height:130px; --bar-delay:0.5s;"></div><div class="bar china bar-animate" style="height:70px; --bar-delay:0.55s;"></div></div><div class="bar-label">2030</div></div>
+                            </div>
+                            <div class="legend-row"><span><span class="legend-dot global"></span>全球</span><span><span class="legend-dot china"></span>中国(5000亿+¥)</span></div>
+                            <div style="font-size:0.65rem;color:var(--text-gray);text-align:center;">CAGR: 全球25-35% | 中国>30%</div>
+                        </div>
+                        <div class="overview-col trend-col" style="flex:0.9;">
+                            <div style="font-weight:700;font-size:0.8rem;color:var(--deep-blue);text-align:center;">三大核心趋势</div>
+                            <div class="trend-cards">
+                                <div class="trend-card" data-animate="slide-left" style="animation-delay:0.1s"><strong>🔗 技术融合</strong>大模型+机器人控制</div>
+                                <div class="trend-card" data-animate="slide-left" style="animation-delay:0.25s"><strong>🏗️ 场景拓展</strong>结构化→非结构化</div>
+                                <div class="trend-card" data-animate="slide-left" style="animation-delay:0.4s"><strong>🏭 产业分工</strong>四层体系分工明确</div>
+                            </div>
+                        </div>
+                        <div class="overview-col" style="flex:0.9;">
+                            <div style="font-weight:700;font-size:0.8rem;color:var(--deep-blue);text-align:center;">产业四层分工</div>
+                            <div class="four-layer">
+                                <div class="layer-block l1" data-animate="fade-up" style="animation-delay:0.05s">🔵 平台层：AI大模型</div>
+                                <div class="layer-arrow">⬇</div>
+                                <div class="layer-block l2" data-animate="fade-up" style="animation-delay:0.2s">🔵 部件层：传感器/芯片</div>
+                                <div class="layer-arrow">⬇</div>
+                                <div class="layer-block l3" data-animate="fade-up" style="animation-delay:0.35s">🔵 整机层：人形/协作机器人</div>
+                                <div class="layer-arrow">⬇</div>
+                                <div class="layer-block l4" data-animate="fade-up" style="animation-delay:0.5s">🟠 解决方案层</div>
+                            </div>
+                            <div style="font-weight:700;font-size:0.75rem;color:var(--deep-blue);margin-top:4px;">主要参与者</div>
+                            <div class="logo-wall">
+                                <span class="logo-chip giant" data-animate="scale-in" style="animation-delay:0.1s">特斯拉</span>
+                                <span class="logo-chip giant" data-animate="scale-in" style="animation-delay:0.15s">英伟达</span>
+                                <span class="logo-chip" data-animate="scale-in" style="animation-delay:0.2s">波士顿动力</span>
+                                <span class="logo-chip" data-animate="scale-in" style="animation-delay:0.25s">宇树科技</span>
+                                <span class="logo-chip" data-animate="scale-in" style="animation-delay:0.3s">智元机器人</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第4页：交付模式 -->
+        <div class="slide" data-index="3">
+            <div class="slide-inner">
+                <div class="slide-header"><span class="page-num">04</span><span class="section-tag">岗位应用方法</span></div>
+                <h2 class="slide-title">以交付为例 · 模式演变与我的应用方法</h2>
+                <div class="slide-body">
+                    <div class="evolution-row">
+                        <div class="evo-stage" data-animate="card-pop" style="animation-delay:0.1s"><span>📦</span><span>传统：产品交付即结束</span></div>
+                        <div class="evo-arrow-sep">→</div>
+                        <div class="evo-stage current" data-animate="card-pop" style="animation-delay:0.25s"><span>🔄</span><span>当前：交付即服务开始</span></div>
+                        <div class="evo-arrow-sep">→</div>
+                        <div class="evo-stage" data-animate="card-pop" style="animation-delay:0.4s"><span>🤖</span><span>未来：机器人即服务</span></div>
+                    </div>
+                    <div style="font-weight:700;font-size:0.8rem;color:var(--deep-blue);">我的应用方法</div>
+                    <div class="method-flow">
+                        <div class="method-card" data-animate="card-pop" style="animation-delay:0.1s"><div class="method-num">01</div><div>数字孪生预部署</div></div>
+                        <div class="method-card" data-animate="card-pop" style="animation-delay:0.25s"><div class="method-num">02</div><div>敏捷现场调试</div></div>
+                        <div class="method-card" data-animate="card-pop" style="animation-delay:0.4s"><div class="method-num">03</div><div>数据驱动优化</div></div>
+                    </div>
+                    <div class="value-metrics">
+                        <div class="value-metric" data-animate="pulse" style="animation-delay:0.5s"><span style="font-weight:800;color:var(--accent-orange);">↓50%</span> 部署周期</div>
+                        <div class="value-metric" data-animate="pulse" style="animation-delay:0.6s"><span style="font-weight:800;color:var(--accent-orange);">↑99%</span> 稳定性</div>
+                        <div class="value-metric" data-animate="pulse" style="animation-delay:0.7s"><span style="font-weight:800;color:var(--accent-orange);">✓</span> 客户指标达成</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第5页：核心工作 -->
+        <div class="slide" data-index="4">
+            <div class="slide-inner">
+                <div class="slide-header"><span class="page-num">05</span><span class="section-tag">核心工作</span></div>
+                <h2 class="slide-title">行业内的核心工作内容及应用</h2>
+                <div class="slide-body">
+                    <div class="work-modules">
+                        <div class="work-card" data-animate="fade-up" style="animation-delay:0.05s"><span>🔍</span><strong>市场分析</strong><span>三层场景分析法</span></div>
+                        <div class="work-card" data-animate="fade-up" style="animation-delay:0.15s"><span>📋</span><strong>业务规划</strong><span>敏捷-瀑布混合</span></div>
+                        <div class="work-card" data-animate="fade-up" style="animation-delay:0.25s"><span>⚙️</span><strong>技术实施</strong><span>分层调试法</span></div>
+                        <div class="work-card" data-animate="fade-up" style="animation-delay:0.35s"><span>🤝</span><strong>客户成功</strong><span>多维指标体系</span></div>
+                        <div class="work-card" data-animate="fade-up" style="animation-delay:0.45s"><span>📊</span><strong>数据驱动</strong><span>闭环数据飞轮</span></div>
+                        <div class="work-card" data-animate="fade-up" style="animation-delay:0.55s"><span>🏗️</span><strong>标准化建设</strong><span>沉淀最佳实践</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第6页：案例 -->
+        <div class="slide" data-index="5">
+            <div class="slide-inner">
+                <div class="slide-header"><span class="page-num">06</span><span class="section-tag">实践案例</span></div>
+                <h2 class="slide-title">行业标杆案例 · 交付价值实证</h2>
+                <div class="slide-body">
+                    <table class="case-table">
+                        <thead><tr><th>维度</th><th>特斯拉Optimus工厂部署</th><th>仓储物流规模化部署</th></tr></thead>
+                        <tbody>
+                            <tr data-animate="fade-in" style="animation-delay:0.1s"><td>挑战</td><td>非结构化环境、高精度</td><td>20仓/3个月并行</td></tr>
+                            <tr data-animate="fade-in" style="animation-delay:0.2s"><td>方法</td><td>数字孪生+分阶段调试</td><td>标准化+配置化+并行</td></tr>
+                            <tr data-animate="fade-in" style="animation-delay:0.3s"><td>成果</td><td>效率<span class="highlight-num">↑35%</span>，一致性<span class="highlight-num">↑99.5%</span></td><td><span class="highlight-num">100%</span>按时，成本<span class="highlight-num">↓40%</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第7页：展望 -->
+        <div class="slide" data-index="6">
+            <div class="slide-inner">
+                <div class="slide-header"><span class="page-num">07</span><span class="section-tag">展望</span></div>
+                <h2 class="slide-title">行业发展路线图与岗位机会点</h2>
+                <div class="slide-body">
+                    <div class="timeline-row">
+                        <div class="timeline-item" data-animate="slide-left" style="animation-delay:0.1s"><strong>短期</strong> 场景深耕，交付产品化</div>
+                        <div class="timeline-item" data-animate="slide-left" style="animation-delay:0.25s"><strong>中期</strong> 能力泛化，RaaS主流</div>
+                        <div class="timeline-item" data-animate="slide-left" style="animation-delay:0.4s"><strong>长期</strong> 通用智能，社会融合</div>
+                    </div>
+                    <div class="bubble-group">
+                        <div class="bubble b-lg" data-animate="scale-in" style="animation-delay:0.1s">AI工具</div>
+                        <div class="bubble b-md" data-animate="scale-in" style="animation-delay:0.2s">数字孪生</div>
+                        <div class="bubble b-sm" data-animate="scale-in" style="animation-delay:0.3s">远程交付</div>
+                        <div class="bubble b-lg" data-animate="scale-in" style="animation-delay:0.4s;background:#1a4aaa;">交付产品化</div>
+                        <div class="bubble b-md" data-animate="scale-in" style="animation-delay:0.5s">数据增值</div>
+                        <div class="bubble b-sm" data-animate="scale-in" style="animation-delay:0.6s">全生命周期</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第8页：个人优势 -->
+        <div class="slide" data-index="7">
+            <div class="slide-inner">
+                <div class="slide-header"><span class="page-num">08</span><span class="section-tag">总结</span></div>
+                <h2 class="slide-title">个人求职优势总结</h2>
+                <div class="slide-body">
+                    <div class="summary-layout">
+                        <div class="summary-left">
+                            <div class="radar-container" data-animate="fade-in" style="animation-delay:0.2s">
+                                <svg viewBox="0 0 300 300">
+                                    <polygon points="150,20 273,110 227,260 73,260 27,110" fill="none" stroke="#e0e4ef" stroke-width="1.2"/>
+                                    <polygon class="polygon-anim" points="150,45 258,118 220,252 80,252 42,118" fill="rgba(255,107,53,0.22)" stroke="#FF6B35" stroke-width="2.5"/>
+                                    <circle cx="150" cy="45" r="5" fill="#FF6B35" class="dot-anim"/>
+                                    <circle cx="258" cy="118" r="5" fill="#FF6B35" class="dot-anim" style="animation-delay:0.2s"/>
+                                    <circle cx="220" cy="252" r="5" fill="#FF6B35" class="dot-anim" style="animation-delay:0.4s"/>
+                                    <circle cx="80" cy="252" r="5" fill="#FF6B35" class="dot-anim" style="animation-delay:0.6s"/>
+                                    <circle cx="42" cy="118" r="5" fill="#FF6B35" class="dot-anim" style="animation-delay:0.8s"/>
+                                    <text x="150" y="12" text-anchor="middle" font-size="11" fill="#0A2463" font-weight="700">技术理解</text>
+                                    <text x="282" y="108" text-anchor="start" font-size="11" fill="#0A2463" font-weight="700">交付经验</text>
+                                    <text x="234" y="274" text-anchor="start" font-size="11" fill="#0A2463" font-weight="700">客户导向</text>
+                                    <text x="66" y="274" text-anchor="end" font-size="11" fill="#0A2463" font-weight="700">数据分析</text>
+                                    <text x="18" y="108" text-anchor="end" font-size="11" fill="#0A2463" font-weight="700">行业洞察</text>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="summary-right">
+                            <div class="achievement-badge" data-animate="slide-left" style="animation-delay:0.3s"><span>🔧</span><span><strong>技术理解</strong> 软硬件系统集成</span></div>
+                            <div class="achievement-badge" data-animate="slide-left" style="animation-delay:0.45s"><span>📦</span><span><strong>交付经验</strong> 0到1落地，敏捷交付</span></div>
+                            <div class="achievement-badge" data-animate="slide-left" style="animation-delay:0.6s"><span>🎯</span><span><strong>客户导向</strong> 客户成功与价值实现</span></div>
+                            <div class="motto-box" data-animate="fade-up" style="animation-delay:0.9s">💡 交付即服务 · 数据驱动优化 · 推动标准化规模化</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="nav-controls" id="navControls">
+        <button class="nav-arrow" id="btnPrev">◀</button>
+        <div id="navDotsContainer" style="display:flex;gap:8px;align-items:center;"></div>
+        <span class="page-indicator" id="pageIndicator">1/8</span>
+        <button class="nav-arrow" id="btnNext">▶</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+    let isTransitioning = false;
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const navDotsContainer = document.getElementById('navDotsContainer');
+
+    const dots = [];
+    for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'nav-dot';
+        if (i === 0) dot.classList.add('active');
+        dot.addEventListener('click', () => goToSlide(i));
+        navDotsContainer.appendChild(dot);
+        dots.push(dot);
+    }
+
+    function updateIndicator() {
+        pageIndicator.textContent = `${currentIndex + 1}/${totalSlides}`;
+        dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+    }
+
+    // 核心：动画只播放一次，再次进入直接显示最终状态
+    function triggerAnimations(slideElement) {
+        if (slideElement.dataset.animated === 'true') {
+            // 已播放过，直接强制设置所有动画元素为最终可见状态，移除动画类
+            const animatedElements = slideElement.querySelectorAll('[data-animate]');
+            animatedElements.forEach(el => {
+                el.style.opacity = '1';
+                el.style.transform = 'none';
+            });
+            const bars = slideElement.querySelectorAll('.bar-animate');
+            bars.forEach(bar => {
+                bar.style.opacity = '1';
+                bar.style.transform = 'scaleY(1)';
+            });
+            // 确保雷达图多边形也显示
+            const polygon = slideElement.querySelector('.polygon-anim');
+            if (polygon) polygon.style.strokeDashoffset = '0';
+            // 移除可能残留的动画类，防止意外触发
+            slideElement.classList.remove('anim-active');
+            return;
+        }
+        // 首次播放动画
+        slideElement.classList.remove('anim-active');
+        void slideElement.offsetWidth;
+        slideElement.classList.add('anim-active');
+        slideElement.dataset.animated = 'true';
+    }
+
+    function goToSlide(targetIndex) {
+        if (isTransitioning || targetIndex === currentIndex) return;
+        if (targetIndex < 0 || targetIndex >= totalSlides) return;
+        isTransitioning = true;
+
+        const oldSlide = slides[currentIndex];
+        const newSlide = slides[targetIndex];
+        const direction = targetIndex > currentIndex ? 'right' : 'left';
+
+        oldSlide.classList.remove('active');
+        oldSlide.classList.add(direction === 'right' ? 'exit-left' : 'exit-right');
+        newSlide.classList.remove('exit-left', 'exit-right');
+        newSlide.classList.add('active');
+
+        triggerAnimations(newSlide);
+        currentIndex = targetIndex;
+        updateIndicator();
+
+        setTimeout(() => {
+            oldSlide.classList.remove('exit-left', 'exit-right');
+            isTransitioning = false;
+        }, 420);
+    }
+
+    function nextSlide() { goToSlide(currentIndex + 1); }
+    function prevSlide() { goToSlide(currentIndex - 1); }
+
+    btnNext.addEventListener('click', nextSlide);
+    btnPrev.addEventListener('click', prevSlide);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+            e.preventDefault(); nextSlide();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault(); prevSlide();
+        } else if (e.key === 'Home') {
+            e.preventDefault(); goToSlide(0);
+        } else if (e.key === 'End') {
+            e.preventDefault(); goToSlide(totalSlides - 1);
+        }
+    });
+
+    let touchStartX = 0;
+    document.getElementById('presentation').addEventListener('touchstart', e => touchStartX = e.touches[0].clientX, {passive:true});
+    document.getElementById('presentation').addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) dx < -30 ? nextSlide() : prevSlide();
+    });
+    let wheelTimeout;
+    document.getElementById('presentation').addEventListener('wheel', e => {
+        if (wheelTimeout) return;
+        wheelTimeout = setTimeout(() => wheelTimeout = null, 600);
+        e.deltaY > 20 ? nextSlide() : prevSlide();
+    }, {passive:true});
+
+    triggerAnimations(slides[0]);
+    updateIndicator();
+})();
+</script>
+</body>
+</html>
